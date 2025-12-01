@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WA SHARER - Didihub & 55five</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a0a;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* IFRAME FULL SCREEN */
+        #gameIframe {
+            width: 100%;
+            height: 100vh;
+            border: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* MINIMAL OVERLAY */
+        #waOverlay {
+            position: fixed;
+            top: 5px;
+            right: 5px;
+            width: 130px;
+            background: rgba(0, 0, 0, 0.98);
+            border: 1px solid #25D366;
+            border-radius: 6px;
+            padding: 6px;
+            z-index: 10000;
+            color: white;
+            box-shadow: 0 0 8px rgba(37, 211, 102, 0.4);
+            font-size: 9px;
+        }
+
+        .game-select {
+            width: 100%;
+            padding: 3px;
+            border: 1px solid #25D366;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 8px;
+            text-align: center;
+            margin-bottom: 3px;
+            cursor: pointer;
+        }
+
+        .input-mini {
+            width: 100%;
+            padding: 3px;
+            border: 1px solid #25D366;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 8px;
+            text-align: center;
+            margin-bottom: 3px;
+        }
+
+        .btn-mini {
+            width: 100%;
+            padding: 4px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 8px;
+            margin-bottom: 3px;
+        }
+
+        .btn-mini:hover {
+            background: #128C7E;
+        }
+
+        .btn-game {
+            background: #ff6b6b;
+            font-size: 8px;
+            padding: 3px;
+        }
+
+        .btn-game:hover {
+            background: #ee5a52;
+        }
+
+        .status-mini {
+            font-size: 7px;
+            color: #25D366;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .preview-line {
+            font-size: 7px;
+            color: #cccccc;
+            text-align: center;
+            margin: 3px 0;
+            background: rgba(37, 211, 102, 0.05);
+            border-radius: 2px;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- IFRAME GAME (DEFAULT DIDIHUB) -->
+    <iframe src="https://didihub99.com" id="gameIframe"></iframe>
+
+    <!-- MINIMAL OVERLAY -->
+    <div id="waOverlay">
+        <!-- Pilih Game -->
+        <select class="game-select" id="gameSelect" onchange="switchGame()">
+            <option value="didihub">🎮 DIDIHUB</option>
+            <option value="55five">🎮 55FIVE</option>
+        </select>
+        
+        <!-- Input Periode -->
+        <input type="text" id="periodeInput" class="input-mini" placeholder="Periode" maxlength="2" value="01">
+        
+        <!-- Input Ukuran -->
+        <input type="text" id="ukuranInput" class="input-mini" placeholder="B/K" maxlength="1" value="B">
+        
+        <button class="btn-mini" onclick="shareToWhatsApp()">📤 KIRIM WA</button>
+        <button class="btn-mini btn-game" onclick="openGameFull()">🎮 BUKA GAME</button>
+        
+        <div class="preview-line" id="previewLine">
+            Periode: 01 | BESAR
+        </div>
+        
+        <div class="status-mini" id="statusText">Ready</div>
+    </div>
+
+    <script>
+        // Game URLs
+        const gameUrls = {
+            "didihub": "https://didihub99.com",
+            "55five": "https://55lottery.com"
+        };
+
+        // WhatsApp Group Link
+        const WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/JaP0AXh8v8Z9X6WMq3PXV6?mode=wwt";
+
+        // Switch game iframe
+        function switchGame() {
+            const selectedGame = document.getElementById('gameSelect').value;
+            document.getElementById('gameIframe').src = gameUrls[selectedGame];
+            showStatus(`Switched to ${selectedGame.toUpperCase()}`);
+        }
+
+        // Open game in new tab
+        function openGameFull() {
+            const selectedGame = document.getElementById('gameSelect').value;
+            window.open(gameUrls[selectedGame], '_blank');
+            showStatus(`Opening ${selectedGame.toUpperCase()} in new tab`);
+        }
+
+        // Update preview line
+        function updatePreview() {
+            const periode = document.getElementById('periodeInput').value.trim() || '--';
+            const ukuran = document.getElementById('ukuranInput').value.trim().toUpperCase() || '--';
+            
+            let ukuranText = 'BESAR';
+            if (ukuran === 'K' || ukuran === 'KECIL') {
+                ukuranText = 'KECIL';
+            }
+            
+            document.getElementById('previewLine').textContent = 
+                `Periode: ${periode} | ${ukuranText}`;
+            
+            return { periode, ukuran: ukuranText };
+        }
+
+        // Share to WhatsApp
+        function shareToWhatsApp() {
+            const data = updatePreview();
+            
+            if (!data.periode || data.periode === '--') {
+                showStatus('Input Periode!');
+                return;
+            }
+            
+            if (!data.ukuran || data.ukuran === '--') {
+                showStatus('Input Ukuran!');
+                return;
+            }
+            
+            const message = `🔮 *DIDIHUB CEPAT*
+
+📊 *Periode*: ${data.periode}
+🎯 *Ukuran*: ${data.ukuran}
+
+*K3 CUKUP JAGA MM*`;
+            
+            // Encode message
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            
+            // Open WhatsApp
+            window.open(whatsappUrl, '_blank');
+            showStatus('Buka WhatsApp...');
+        }
+
+        // Show status
+        function showStatus(message) {
+            const statusElement = document.getElementById('statusText');
+            if (statusElement) {
+                statusElement.textContent = message;
+                setTimeout(() => {
+                    statusElement.textContent = 'Ready';
+                }, 2000);
+            }
+        }
+
+        // Auto update preview
+        document.getElementById('periodeInput').addEventListener('input', updatePreview);
+        document.getElementById('ukuranInput').addEventListener('input', updatePreview);
+
+        // Enter key support
+        document.getElementById('periodeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') shareToWhatsApp();
+        });
+
+        document.getElementById('ukuranInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') shareToWhatsApp();
+        });
+
+        // Initialize
+        window.addEventListener('load', function() {
+            updatePreview();
+            showStatus('Loaded');
+        });
+    </script>
+</body>
+</html>
